@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Abhishek — AI Product Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Syne:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #080808;
+      --surface: #101010;
+      --surface-2: #161616;
+      --border: #1e1e1e;
+      --border-mid: #282828;
+      --text: #e8e3da;
+      --muted: #5a5652;
+      --muted-2: #3d3a37;
+      --accent: #c9a84c;
+      --accent-dim: rgba(201, 168, 76, 0.08);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.5rem 3rem;
+      transition: background 0.4s, border-color 0.4s;
+      border-bottom: 1px solid transparent;
+    }
+
+    nav.scrolled {
+      background: rgba(8, 8, 8, 0.94);
+      backdrop-filter: blur(16px);
+      border-bottom-color: var(--border);
+    }
+
+    .nav-name {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    .nav-cta {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(201, 168, 76, 0.4);
+      padding-bottom: 1px;
+      transition: opacity 0.2s;
+    }
+
+    .nav-cta:hover {
+      opacity: 0.65;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 3rem 5.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 64px 64px;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .hero-fade {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 55%;
+      background: linear-gradient(transparent, var(--bg));
+      pointer-events: none;
+    }
+
+    .hero-fade-left {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 20%;
+      background: linear-gradient(90deg, var(--bg), transparent);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1.25rem;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.15s forwards;
+    }
+
+    .hero-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(68px, 11vw, 152px);
+      font-weight: 400;
+      line-height: 0.88;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      opacity: 0;
+      animation: fadeUp 0.9s 0.3s forwards;
+    }
+
+    .hero-name em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero-tagline {
+      font-size: clamp(14px, 1.6vw, 17px);
+      font-weight: 400;
+      color: var(--muted);
+      max-width: 440px;
+      margin-top: 2rem;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.5s forwards;
+    }
+
+    .hero-chips {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 2.5rem;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.7s forwards;
+    }
+
+    .chip {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border: 1px solid var(--border-mid);
+      color: var(--muted);
+      border-radius: 2px;
+    }
+
+    .chip.accent {
+      border-color: rgba(201, 168, 76, 0.35);
+      color: var(--accent);
+    }
+
+    /* ── SECTIONS ── */
+    .section-wrap {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 5.5rem 3rem;
+    }
+
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted-2);
+      margin-bottom: 3.5rem;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── PROJECTS ── */
+    .project {
+      padding: 2.75rem 0;
+      border-bottom: 1px solid var(--border);
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    .project.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    .project:first-of-type {
+      border-top: 1px solid var(--border);
+    }
+
+    .project-header {
+      display: flex;
+      align-items: baseline;
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .project-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      flex-shrink: 0;
+      padding-top: 6px;
+    }
+
+    .project-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      line-height: 1.05;
+    }
+
+    .project-badge {
+      margin-left: auto;
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border: 1px solid rgba(201, 168, 76, 0.4);
+      color: var(--accent);
+      border-radius: 2px;
+      flex-shrink: 0;
+      align-self: center;
+    }
+
+    .project-problem {
+      font-size: 14.5px;
+      font-style: italic;
+      color: var(--muted);
+      padding-left: 1.5rem;
+      border-left: 2px solid var(--border-mid);
+      margin-bottom: 2rem;
+      line-height: 1.75;
+    }
+
+    .project-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    .col-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.85rem;
+    }
+
+    .decisions-list {
+      list-style: none;
+      font-size: 13.5px;
+      line-height: 1.85;
+      color: var(--text);
+    }
+
+    .decisions-list li {
+      padding-left: 1.25rem;
+      position: relative;
+      margin-bottom: 0.35rem;
+    }
+
+    .decisions-list li::before {
+      content: '→';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-size: 11px;
+      line-height: 2;
+    }
+
+    .outcome-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1.25rem 1.4rem;
+      font-size: 13.5px;
+      color: var(--text);
+      line-height: 1.85;
+    }
+
+    .outcome-box strong {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 1.75rem;
+    }
+
+    .tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 2px;
+    }
+
+    .project-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 1.25rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(201, 168, 76, 0.3);
+      padding-bottom: 1px;
+      transition: border-color 0.2s;
+    }
+
+    .project-link:hover {
+      border-color: var(--accent);
+    }
+
+    /* ── ABOUT ── */
+    .about-text {
+      font-size: 17px;
+      line-height: 2;
+      color: var(--muted);
+      max-width: 600px;
+    }
+
+    .about-text strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 3.5rem;
+    }
+
+    .about-stat {
+      background: var(--surface);
+      padding: 1.5rem;
+    }
+
+    .stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 36px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .stat-num em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 0 3rem 5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+      flex-wrap: wrap;
+      padding-top: 3rem;
+    }
+
+    .footer-line {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(22px, 3.5vw, 34px);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--text);
+    }
+
+    .footer-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      margin-bottom: 4px;
+    }
+
+    .footer-link {
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(201, 168, 76, 0.35);
+      padding-bottom: 1px;
+      transition: opacity 0.2s;
+    }
+
+    .footer-link:hover {
+      opacity: 0.7;
+    }
+
+    .footer-note {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(22px);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 660px) {
+      nav {
+        padding: 1.25rem 1.5rem;
+      }
+
+      .hero {
+        padding: 0 1.5rem 4rem;
+      }
+
+      .section-wrap {
+        padding: 4rem 1.5rem;
+      }
+
+      footer {
+        padding: 2.5rem 1.5rem 4rem;
+      }
+
+      .project-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .about-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-right {
+        align-items: flex-start;
+      }
+
+      .footer-links {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav id="nav">
+    <span class="nav-name">abhishek</span>
+    <a href="mailto:abhishekjainjain968@gmail.com" class="nav-cta">reach out →</a>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-grid-bg"></div>
+    <div class="hero-fade"></div>
+    <div class="hero-fade-left"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">AI Product Builder · CSE @ LPU</p>
+      <h1 class="hero-name">Abhi<em>shek</em></h1>
+      <p class="hero-tagline">I build AI products that solve real problems — and actually ship them.</p>
+      <div class="hero-chips">
+        <span class="chip accent">Available Immediately</span>
+        <span class="chip">Bangalore Open</span>
+        <span class="chip">AI · Product · 0→1</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECTS -->
+  <div class="section-wrap">
+    <div class="section-label">Case Studies</div>
+
+    <!-- 01 - Collect & Cruise -->
+    <div class="project">
+      <div class="project-header">
+        <span class="project-num">01</span>
+        <h2 class="project-title">Collect & Cruise</h2>
+        <span class="project-badge">Live Product</span>
+      </div>
+      <p class="project-problem">
+        "Indian diecast collectors had nowhere to go — just scattered WhatsApp groups and international sites charging
+        ₹3,000+ in shipping. I built the structured marketplace that didn't exist."
+      </p>
+      <div class="project-grid">
+        <div>
+          <p class="col-label">Product Decisions</p>
+          <ul class="decisions-list">
+            <li>Catalog & search first — discovery was the core pain, not community</li>
+            <li>Vercel over custom infra — zero DevOps meant full focus on product</li>
+            <li>GA4 + schema markup from day one — built measurement before running any marketing</li>
+            <li>TypeScript throughout — caught data inconsistencies at compile time, not in prod</li>
+            <li>Prioritized Core Web Vitals — collector trust correlates with perceived quality</li>
+          </ul>
+        </div>
+        <div>
+          <p class="col-label">Outcome</p>
+          <div class="outcome-box">
+            Live on Vercel. <strong>40%+ improvement</strong> in Core Web Vitals post-optimization sprint. Organic
+            search traffic tracked via GA4 with structured data appearing in Google Shopping results. Real collectors,
+            real transactions — not a demo.
+          </div>
+        </div>
+      </div>
+      <div class="tag-row">
+        <span class="tag">React</span>
+        <span class="tag">TypeScript</span>
+        <span class="tag">Vite</span>
+        <span class="tag">Vercel</span>
+        <span class="tag">GA4</span>
+        <span class="tag">Schema Markup</span>
+        <span class="tag">SEO</span>
+      </div>
+      <a href="https://collect-and-cruise.vercel.app" class="project-link" target="_blank">
+        collect-and-cruise.vercel.app ↗
+      </a>
+    </div>
+
+    <!-- 02 - KissanMitra -->
+    <div class="project">
+      <div class="project-header">
+        <span class="project-num">02</span>
+        <h2 class="project-title">KissanMitra</h2>
+        <span class="project-badge">AI Agent</span>
+      </div>
+      <p class="project-problem">
+        "500M+ Indian farmers can't access reliable agricultural guidance in their language, on demand. I built an AI
+        agent that talks to them the way they actually communicate — voice first."
+      </p>
+      <div class="project-grid">
+        <div>
+          <p class="col-label">Product Decisions</p>
+          <ul class="decisions-list">
+            <li>Voice-to-text as primary input — low literacy + high voice usage in rural India</li>
+            <li>RAG over fine-tuning — better domain accuracy, far cheaper to update knowledge</li>
+            <li>FAISS for retrieval — low-latency, locally runnable on constrained devices</li>
+            <li>Gemini API for generation — multilingual capability without extra integration work</li>
+            <li>HuggingFace embeddings — open-weight, no vendor lock-in for retrieval layer</li>
+          </ul>
+        </div>
+        <div>
+          <p class="col-label">Outcome</p>
+          <div class="outcome-box">
+            Full end-to-end RAG pipeline: voice NLP preprocessing → HuggingFace embeddings → FAISS retrieval → Gemini
+            generation. Handles noisy, code-switched agricultural queries. Addresses one of <strong>India's largest
+              underserved markets</strong>.
+          </div>
+        </div>
+      </div>
+      <div class="tag-row">
+        <span class="tag">RAG Pipeline</span>
+        <span class="tag">FAISS</span>
+        <span class="tag">HuggingFace</span>
+        <span class="tag">Gemini API</span>
+        <span class="tag">Voice NLP</span>
+        <span class="tag">Python</span>
+      </div>
+      <a href="https://github.com/Abhijain01/AI-Based-Farmer-Query-Support-Advisory-System" class="project-link" target="_blank">
+        github.com/Abhijain01/AI-Based-Farmer-Query-Support-Advisory-System ↗
+      </a>
+    </div>
+
+    <!-- 03 - AI Resume Bot -->
+    <div class="project">
+      <div class="project-header">
+        <span class="project-num">03</span>
+        <h2 class="project-title">AI Resume Evaluator</h2>
+        <span class="project-badge">Shipped</span>
+      </div>
+      <p class="project-problem">
+        "Expert resume feedback is slow, expensive, and gatekept by who you know. I shipped an AI bot that gives
+        structured, actionable critique — instantly, where users already are."
+      </p>
+      <div class="project-grid">
+        <div>
+          <p class="col-label">Product Decisions</p>
+          <ul class="decisions-list">
+            <li>Telegram as distribution — 500M+ users, zero install friction, viral sharing built-in</li>
+            <li>Anthropic API — best instruction-following for structured, consistent critique</li>
+            <li>Structured output format — actionable bullets over generic feedback prose</li>
+            <li>Async processing — no timeouts on large PDFs; user gets notified when done</li>
+          </ul>
+        </div>
+        <div>
+          <p class="col-label">Outcome</p>
+          <div class="outcome-box">
+            Live Telegram bot. Resume evaluation in <strong>under 15 seconds</strong>. Built end-to-end solo — prompt
+            engineering, bot logic, deployment. Zero acquisition cost — users find it through Telegram search.
+          </div>
+        </div>
+      </div>
+      <div class="tag-row">
+        <span class="tag">Anthropic API</span>
+        <span class="tag">Python</span>
+        <span class="tag">Telegram Bot API</span>
+        <span class="tag">Prompt Engineering</span>
+      </div>
+      <a href="https://github.com/Abhijain01/resume-checker-bot" class="project-link" target="_blank">
+        github.com/Abhijain01/resume-checker-bot ↗
+      </a>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <div class="section-wrap" style="padding-top: 0;">
+    <div class="section-label">About</div>
+    <p class="about-text">
+      I'm a <strong>CSE student at LPU</strong> who thinks in product loops and builds in sprints. Previously
+      <strong>Data Analyst at Futurense</strong> — learned to make decisions from evidence, not intuition alone. I
+      shipped three AI products last semester while studying full-time. I believe the best product thinking happens
+      closest to the user and the code.
+    </p>
+    <div class="about-grid">
+      <div class="about-stat">
+        <div class="stat-num">3<em>+</em></div>
+        <div class="stat-label">AI Products Shipped</div>
+      </div>
+      <div class="about-stat">
+        <div class="stat-num">0<em>→1</em></div>
+        <div class="stat-label">All Built Solo</div>
+      </div>
+      <div class="about-stat">
+        <div class="stat-num"><em>∞</em></div>
+        <div class="stat-label">Obsession with Detail</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <p class="footer-line">Let's build something real.</p>
+    <div class="footer-right">
+      <div class="footer-links">
+        <a href="mailto:abhishekjainjain968@gmail.com" class="footer-link">Email</a>
+        <a href="https://www.linkedin.com/in/abhishek-jain-01-" class="footer-link" target="_blank">LinkedIn</a>
+        <a href="https://github.com/Abhijain01" class="footer-link" target="_blank">GitHub</a>
+        <a href="tel:+919633075557" class="footer-link">+91 9633075557</a>
+      </div>
+      <span class="footer-note">Available immediately · Bangalore</span>
+    </div>
+  </footer>
+
+  <script>
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 40);
+    }, { passive: true });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 120);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+
+    document.querySelectorAll('.project').forEach(p => observer.observe(p));
+  </script>
+</body>
+
+</html>
